@@ -1,5 +1,5 @@
 """Fail-closed Render public-demo profile; local behavior remains separate."""
-import os,logging,ipaddress
+import os,logging,ipaddress,re
 from urllib.parse import urlsplit
 from flask import request,jsonify
 from .database import configuration
@@ -55,10 +55,14 @@ def register_public_demo(app,connect,allowed):
             if not isinstance(data,dict):return jsonify(status='FAILED',message='JSON object required.'),400
             raw=data.get('url','')
             if not isinstance(raw,str):return jsonify(status='FAILED',message='Repository URL required.'),400
-            u=urlsplit(raw);parts=u.path.strip('/').removesuffix('.git').split('/')
-            if u.scheme!='https' or u.hostname!='github.com' or u.username or u.password or u.query or u.fragment or len(parts)!=2:
+            try:
+                u=urlsplit(raw)
+                if u.scheme!='https' or u.netloc.lower()!='github.com' or u.query or u.fragment:
+                    raise ValueError()
+                repo=repository_name(re.sub(r'\.git$', '', u.path.strip('/'), flags=re.IGNORECASE))
+            except ValueError:
                 return jsonify(status='FAILED',message='Approved HTTPS GitHub repository URL required.'),400
-            if '/'.join(parts).lower() not in allowed:return jsonify(status='FAILED',message='Repository is not allowlisted.'),403
+            if repo not in allowed:return jsonify(status='FAILED',message='Repository is not allowlisted.'),403
             return None
         return jsonify(status='FAILED',message='Endpoint unavailable in read-only public demo.'),403
     @app.get('/healthz')

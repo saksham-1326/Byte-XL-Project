@@ -40,12 +40,19 @@ def test_public_AI_reads_without_admin_but_mutations_are_denied(monkeypatch):
 def test_public_repository_analysis_never_attempts_persistence(monkeypatch):
     from backend.app import app
     module=importlib.import_module('backend.app');monkeypatch.setenv('PUBLIC_DEMO_MODE','1')
-    responses={'/repos/o/r':dict(id=1,name='r',full_name='o/r',html_url='https://github.com/o/r',default_branch='main',owner={'login':'o'}),'/repos/o/r/commits/main':{'sha':'a'*40},'/repos/o/r/languages':{},'/repos/o/r/git/trees/'+'a'*40+'?recursive=1':{'tree':[],'truncated':False},'/repos/o/r/commits?per_page=10':[],'/repos/o/r/contributors?per_page=10':[]}
+    responses={'/repos/o/r':dict(id=1,name='r',full_name='o/r',private=False,html_url='https://github.com/o/r',default_branch='main',owner={'login':'o'}),'/repos/o/r/commits/main':{'sha':'a'*40},'/repos/o/r/languages':{},'/repos/o/r/git/trees/'+'a'*40+'?recursive=1':{'tree':[],'truncated':False},'/repos/o/r/commits?per_page=10':[],'/repos/o/r/contributors?per_page=10':[]}
     monkeypatch.setattr(module,'github_request',lambda path:responses[path])
     monkeypatch.setattr(module,'save_github_repository',lambda repo:(_ for _ in ()).throw(AssertionError('write attempted')))
     response=app.test_client().post('/api/github/repository',json={'url':'https://github.com/o/r'})
     assert response.status_code==200 and 'read-only' in response.json['databaseWarning']
     assert 'databaseId' not in response.json['repository']
+    for unapproved_metadata in ({'private': True}, {'full_name': 'other/repo'}):
+        original = responses['/repos/o/r']
+        responses['/repos/o/r'] = {**original, **unapproved_metadata}
+        for path in ('/api/github/repository', '/api/github/file'):
+            blocked = app.test_client().post(path, json={'url': 'https://github.com/o/r', 'path': 'README.md'})
+            assert blocked.status_code == 403
+        responses['/repos/o/r'] = original
 
 def test_log_filter_removes_configured_secret(monkeypatch):
     monkeypatch.setenv('DATABASE_URL','postgresql://user:private-password@host/db')

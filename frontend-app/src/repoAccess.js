@@ -1,6 +1,11 @@
-// Public read-only demo supports one explicitly authorized repository.
-// Do not call the backend with arbitrary untrusted repository identifiers.
 export const DEMO_REPOSITORY = "saksham-1326/Cloud-Byte-XL-Project";
+const defaultRepositories = [DEMO_REPOSITORY, "IshitaNainwal/devops-exercises"];
+const configuredRepositories = import.meta.env?.VITE_ALLOWED_REPOSITORIES;
+export const APPROVED_REPOSITORIES = Object.freeze(
+  configuredRepositories?.trim()
+    ? [...new Set(configuredRepositories.split(",").map(repo => repo.trim()).filter(Boolean))]
+    : defaultRepositories,
+);
 export const DEMO_REPOSITORY_URL = `https://github.com/${DEMO_REPOSITORY}`;
 
 export function normalizeRepositoryUrl(value) {
@@ -23,8 +28,11 @@ export function normalizeRepositoryUrl(value) {
 
 export function validateDemoRepository(value) {
   const normalized = normalizeRepositoryUrl(value);
-  if (normalized.toLowerCase() !== DEMO_REPOSITORY_URL.toLowerCase()) {
-    throw new Error(`This public read-only demo only permits ${DEMO_REPOSITORY}. Select the demo repository; scanning others requires a separately authenticated deployment.`);
+  const approved = APPROVED_REPOSITORIES.find(
+    repo => ("https://github.com/" + repo).toLowerCase() === normalized.toLowerCase(),
+  );
+  if (!approved) {
+    throw new Error("This public demo supports these repositories: " + APPROVED_REPOSITORIES.join(", ") + ".");
   }
-  return DEMO_REPOSITORY_URL;
+  return "https://github.com/" + approved;
 }
