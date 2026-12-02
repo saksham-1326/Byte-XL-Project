@@ -50,11 +50,13 @@ After a successful repository assessment the frontend renders a small, dismissib
 
 ### Repository access and mock functional checks
 
-The hosted demo permits one approved GitHub repository:
-`saksham-1326/Cloud-Byte-XL-Project`. The Connect modal pre-fills the
-approved URL, accepts harmless case and `.git` variations, and rejects
-other repositories before sending an HTTP request. The backend still applies
-its independent `AI_ALLOWED_REPOSITORIES` authorization gate.
+The public read-only demo approves `saksham-1326/Cloud-Byte-XL-Project`
+and `IshitaNainwal/devops-exercises`. The Connect dialog lists the approved
+repositories and accepts URL variations in case and the `.git` suffix.
+Set `VITE_ALLOWED_REPOSITORIES` at build time to a comma-separated list of
+approved GitHub full names and keep it synchronized with Render's independent
+`AI_ALLOWED_REPOSITORIES` gate. AI Intelligence shows the selected repository's
+stored history and displays an empty state when there are no stored attempts.
 
 Run `npm test`, `npm run lint`, and `npm run build`. The offline test suite
 covers the 12 navigation destinations, scan recovery, selected UI actions,

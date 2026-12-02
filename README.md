@@ -1162,14 +1162,13 @@ After a successful repository assessment the frontend renders a small, dismissib
 
 ### Public website repository permission and functional mock audit
 
-The **public read-only** hosted demo intentionally authorizes only
-`saksham-1326/Cloud-Byte-XL-Project` in `AI_ALLOWED_REPOSITORIES`.
-The website now validates and normalizes the selected GitHub URL *before*
-making a request, pre-fills the approved repository, and explains when an
-unapproved repository is chosen. This avoids treating an intentional 403
-authorization decision as a general server outage. Additional repositories
-require a separately approved authenticated configuration, not an unrestricted
-public allowlist.
+The **public read-only** hosted demo approves `saksham-1326/Cloud-Byte-XL-Project`
+and `IshitaNainwal/devops-exercises`. Enter either GitHub URL or select it
+in the Connect dialog. Vercel's `VITE_ALLOWED_REPOSITORIES` and Render's
+`AI_ALLOWED_REPOSITORIES` accept comma-separated GitHub repository full names.
+Keep the two lists synchronized and keep Cloud-ByteXL first in Render's list
+so the existing hosted AI worker continues to observe its workflow history.
+The public AI reader returns stored evidence scoped to the selected repository.
 
 Offline regression checks include mocked successful and forbidden repository
 requests, malformed URLs, network and invalid-response handling, all 12

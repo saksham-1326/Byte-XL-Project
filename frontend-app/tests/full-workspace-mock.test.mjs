@@ -15,6 +15,10 @@ test("demo repository accepts canonical and case-insensitive approved URLs",()=>
     "https://github.com/SAKSHAM-1326/cloud-byte-xl-project/",
     "https://github.com/saksham-1326/Cloud-Byte-XL-Project.git",
   ]) assert.equal(validateDemoRepository(value),DEMO_REPOSITORY_URL);
+  assert.equal(validateDemoRepository("https://github.com/IshitaNainwal/devops-exercises"),
+    "https://github.com/IshitaNainwal/devops-exercises");
+  assert.equal(validateDemoRepository("github.com/ISHITANAINWAL/DEVOPS-EXERCISES.git/"),
+    "https://github.com/IshitaNainwal/devops-exercises");
   assert.equal(DEMO_REPOSITORY,"saksham-1326/Cloud-Byte-XL-Project");
 });
 
@@ -33,10 +37,10 @@ test("public repository restrictions reject other repos and hostile URLs",()=>{
 });
 
 test("repository validation reports why permission denial occurred before network call",()=>{
-  assert.throws(()=>validateDemoRepository("github.com/other/repo"),/only permits/);
+  assert.throws(()=>validateDemoRepository("github.com/other/repo"),/supports these repositories/);
   assert.equal(normalizeRepositoryUrl("github.com/other/repo"),"https://github.com/other/repo");
   assert.match(app,/repoUrl = validateDemoRepository\(url \|\| ""\)/);
-  assert.match(app,/This public demo permits only/);
+  assert.match(app,/The server has not approved this repository/);
 });
 
 test("all twelve navigation destinations have a page route",()=>{

@@ -46,7 +46,7 @@ def register_ai(app,connect):
         repo=repository_name(data.get('repository'))
         allowed={v.strip().lower() for v in os.getenv('AI_ALLOWED_REPOSITORIES','').split(',') if v.strip()}
         if allowed and repo not in allowed:raise ValueError('Repository is outside the configured AI allowlist.')
-        if request.remote_addr not in ('127.0.0.1','::1') and not allowed:raise ValueError('Remote AI access requires a repository allowlist.')
+        if not allowed and (os.getenv('PUBLIC_DEMO_MODE')=='1' or request.remote_addr not in ('127.0.0.1','::1')):raise ValueError('Remote AI access requires a repository allowlist.')
         return repo
 
     def body():

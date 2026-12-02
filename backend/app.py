@@ -189,7 +189,7 @@ def parse_github_url(repo_url):
     owner = parts[0]
     repository = parts[1]
 
-    if repository.endswith(".git"):
+    if repository.lower().endswith(".git"):
         repository = repository[:-4]
 
     if not owner or not repository:
@@ -1441,6 +1441,12 @@ def connect_github_repository():
             repo_endpoint
         )
 
+        if os.getenv("PUBLIC_DEMO_MODE") == "1" and (
+            repository.get("private") is not False
+            or str(repository.get("full_name", "")).lower() != f"{owner}/{repo}".lower()
+        ):
+            return jsonify(status="FAILED", message="GitHub did not return the approved public repository."), 403
+
         default_branch = repository.get(
             "default_branch",
             "main",
@@ -1877,6 +1883,12 @@ def get_github_file():
         repository = github_request(
             repo_endpoint
         )
+
+        if os.getenv("PUBLIC_DEMO_MODE") == "1" and (
+            repository.get("private") is not False
+            or str(repository.get("full_name", "")).lower() != f"{owner}/{repo}".lower()
+        ):
+            return jsonify(status="FAILED", message="GitHub did not return the approved public repository."), 403
 
         branch = data.get(
             "branch"
